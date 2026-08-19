@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#2E2438; --bg-soft:#3A2F47; --ink:#F2EEF6; --muted:#B4A8C4;
-    --apricot:#E8A87C; --lilac:#9C8AA5; --line:#5A4D6B;
+    --bg:#2E2438; --bg-soft:#3A2F47; --card:#463A55; --ink:#F2EEF6; --muted:#B4A8C4;
+    --apricot:#E8A87C; --lilac:#9C8AA5; --line:#5A4D6B; --green:#8FBF9F; --red:#D98B8B;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   body{
@@ -25,8 +25,9 @@
   }
   h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:36px;line-height:1.1}
   .hero p{margin-top:8px;color:var(--muted);font-size:13.5px}
-
+ 
   .app{
+    position:relative;
     display:grid;grid-template-columns:56px 1fr 20px;gap:16px;align-items:center;
     background:var(--bg-soft);border:1px solid var(--line);border-radius:18px;
     padding:18px;margin-bottom:12px;cursor:pointer;text-decoration:none;color:var(--ink);
@@ -36,88 +37,235 @@
   .app .icon{
     width:56px;height:56px;border-radius:16px;
     display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    font-size:26px;line-height:1;
   }
-  .app .icon svg{width:32px;height:32px}
-  .app h2{font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;margin-bottom:2px}
-  .app p{font-size:12.5px;color:var(--muted)}
+  .app h2{font-size:16px;font-weight:800;margin-bottom:2px}
+  .app p{font-size:12.5px;color:var(--muted);word-break:break-word}
   .app .arrow{color:var(--lilac);font-size:18px;text-align:right}
-
-  .soon{
-    border-style:dashed;opacity:.6;cursor:default;
+  .del{
+    position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;
+    background:var(--red);color:#2E1E1E;border:none;font-size:13px;font-weight:800;
+    cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1;
   }
-  .soon:active{transform:none;border-color:var(--line)}
-  .footer{text-align:center;margin-top:26px;color:var(--muted);font-size:11.5px;letter-spacing:.03em}
+  body.editing .del{display:flex}
+  body.editing .app{border-style:dashed}
+ 
+  .add-card{
+    display:grid;grid-template-columns:56px 1fr 20px;gap:16px;align-items:center;
+    background:transparent;border:1.5px dashed var(--line);border-radius:18px;
+    padding:18px;margin-bottom:12px;cursor:pointer;width:100%;text-align:left;
+    color:var(--ink);font-family:'Manrope',sans-serif;transition:border-color .2s;
+  }
+  .add-card:active{border-color:var(--apricot)}
+  .add-card .icon{
+    width:56px;height:56px;border-radius:16px;background:#3A2F47;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--apricot);font-size:26px;
+  }
+  .add-card h2{font-size:16px;font-weight:800;margin-bottom:2px}
+  .add-card p{font-size:12.5px;color:var(--muted)}
+ 
+  /* ---------- form ---------- */
+  .form{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:20px;margin-bottom:12px;display:none;
+  }
+  .form.open{display:block}
+  .form h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:14px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  .field input{
+    width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;color:var(--ink);font-family:'Manrope',sans-serif;font-size:14px;outline:none;
+  }
+  .field input:focus{border-color:var(--apricot)}
+  .field .hint{font-size:11px;color:var(--muted);margin-top:4px}
+  .row2{display:grid;grid-template-columns:80px 1fr;gap:10px}
+  .form .btns{display:flex;gap:10px;margin-top:16px}
+  .btn{
+    flex:1;border:none;border-radius:999px;padding:13px;cursor:pointer;
+    font-family:'Manrope',sans-serif;font-size:13.5px;font-weight:800;
+    transition:transform .15s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--apricot);color:var(--bg)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .err{color:var(--red);font-size:12px;margin-top:8px;display:none}
+ 
+  .edit-toggle{
+    display:block;margin:20px auto 0;background:none;border:none;cursor:pointer;
+    color:var(--muted);font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .footer{text-align:center;margin-top:22px;color:var(--muted);font-size:11.5px;letter-spacing:.03em}
 </style>
 </head>
 <body>
 <div class="wrap">
-
+ 
   <header class="hero">
     <div class="greet" id="greet">Привет</div>
     <h1>Lera Space</h1>
     <p>Твои инструменты — всё в одном месте</p>
   </header>
-
-  <a class="app" href="tg-koleso.html">
-    <div class="icon" style="background:#463A55">
-      <svg viewBox="0 0 32 32" fill="none" stroke="#E8A87C" stroke-width="2" stroke-linejoin="round">
-        <polygon points="16,4 25,9 25,20 16,27 7,20 7,9" fill="rgba(232,168,124,.2)"/>
-        <line x1="16" y1="16" x2="16" y2="4" stroke="#B4A8C4" stroke-width="1"/>
-        <line x1="16" y1="16" x2="25" y2="20" stroke="#B4A8C4" stroke-width="1"/>
-        <line x1="16" y1="16" x2="7" y2="20" stroke="#B4A8C4" stroke-width="1"/>
-      </svg>
+ 
+  <div id="apps"></div>
+ 
+  <button class="add-card" id="addBtn">
+    <span class="icon">＋</span>
+    <span>
+      <h2>Добавить приложение</h2>
+      <p>Своя ссылка — любой сайт или новая аппка</p>
+    </span>
+    <span></span>
+  </button>
+ 
+  <div class="form" id="form">
+    <h3>Новое приложение</h3>
+    <div class="row2">
+      <div class="field">
+        <label>Иконка</label>
+        <input id="f-icon" maxlength="4" placeholder="✨" style="text-align:center;font-size:20px">
+      </div>
+      <div class="field">
+        <label>Название</label>
+        <input id="f-title" maxlength="40" placeholder="Дневник">
+      </div>
     </div>
-    <div>
-      <h2>Колесо баланса</h2>
-      <p>Еженедельный чек-ин · динамика по сферам</p>
+    <div class="field">
+      <label>Описание</label>
+      <input id="f-desc" maxlength="60" placeholder="Пара слов о том, что внутри">
     </div>
-    <div class="arrow">›</div>
-  </a>
-
-  <a class="app" href="tg-spina.html">
-    <div class="icon" style="background:#F8E8DC">
-      <svg viewBox="0 0 32 32" fill="none" stroke="#2E2438" stroke-width="2" stroke-linecap="round">
-        <circle cx="24" cy="10" r="5" fill="#E8A87C" stroke="none"/>
-        <path d="M4 24 H28"/>
-        <path d="M8 24 Q12 16 20 18"/>
-      </svg>
+    <div class="field">
+      <label>Ссылка</label>
+      <input id="f-url" placeholder="tg-dnevnik.html или https://…" inputmode="url" autocapitalize="off">
+      <div class="hint">Файл из твоего репозитория — просто имя. Внешний сайт — полная ссылка с https://</div>
     </div>
-    <div>
-      <h2>Спина · утро</h2>
-      <p>10-минутная программа · трекер серии</p>
+    <div class="err" id="f-err"></div>
+    <div class="btns">
+      <button class="btn ghost" id="cancelBtn">Отмена</button>
+      <button class="btn primary" id="saveBtn">Добавить</button>
     </div>
-    <div class="arrow">›</div>
-  </a>
-
-  <div class="app soon">
-    <div class="icon" style="background:#3A2F47;border:1.5px dashed var(--line)">
-      <svg viewBox="0 0 32 32" fill="none" stroke="#B4A8C4" stroke-width="2" stroke-linecap="round">
-        <path d="M16 9 V23 M9 16 H23"/>
-      </svg>
-    </div>
-    <div>
-      <h2>Следующее приложение</h2>
-      <p>Место свободно — придумаем вместе</p>
-    </div>
-    <div class="arrow"></div>
   </div>
-
+ 
+  <button class="edit-toggle" id="editBtn">Изменить список</button>
+ 
   <p class="footer">Lera Space · создано с Claude</p>
-
+ 
 </div>
-
+ 
 <script>
+/* Встроенные приложения — этот список меняется только в коде */
+const BUILTIN = [
+  { icon:"🧭", title:"Колесо баланса", desc:"Еженедельный чек-ин · динамика по сферам", url:"tg-koleso.html" },
+  { icon:"🌅", title:"Спина · утро",   desc:"10-минутная программа · трекер серии",    url:"tg-spina.html" }
+];
+ 
+const ICON_BGS = ["#463A55","#F8E8DC","#3E4A55","#554A3A","#4A3A55","#3A5548"];
+const KEY='hub_custom_apps';
 const tg = window.Telegram?.WebApp;
+let custom = [];
+ 
+function load(cb){
+  if(tg?.CloudStorage){
+    tg.CloudStorage.getItem(KEY,(err,val)=>{
+      if(!err&&val){try{custom=JSON.parse(val)||[]}catch(e){custom=[]}}
+      cb();
+    });
+  } else cb();
+}
+function persist(cb){
+  const data=JSON.stringify(custom.slice(0,30));
+  if(tg?.CloudStorage){tg.CloudStorage.setItem(KEY,data,()=>cb&&cb());}
+  else cb&&cb();
+}
+ 
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+ 
+function render(){
+  const all=[...BUILTIN.map(a=>({...a,builtin:true})),...custom];
+  document.getElementById('apps').innerHTML = all.map((a,i)=>`
+    <a class="app" href="${esc(a.url)}">
+      <div class="icon" style="background:${ICON_BGS[i%ICON_BGS.length]}">${esc(a.icon||'✨')}</div>
+      <div>
+        <h2>${esc(a.title)}</h2>
+        <p>${esc(a.desc||'')}</p>
+      </div>
+      <div class="arrow">›</div>
+      ${a.builtin?'':`<button class="del" data-i="${i-BUILTIN.length}" aria-label="Удалить">✕</button>`}
+    </a>`).join('');
+ 
+  document.querySelectorAll('.del').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      const i=+btn.dataset.i;
+      const doDelete=()=>{custom.splice(i,1);persist(render);};
+      if(tg?.showConfirm){tg.showConfirm(`Удалить «${custom[i].title}»?`,ok=>{if(ok)doDelete();});}
+      else if(confirm(`Удалить «${custom[i].title}»?`)) doDelete();
+    });
+  });
+}
+ 
+/* ---------- form ---------- */
+const form=document.getElementById('form');
+document.getElementById('addBtn').addEventListener('click',()=>{
+  form.classList.add('open');
+  document.getElementById('addBtn').style.display='none';
+  document.getElementById('f-title').focus();
+});
+document.getElementById('cancelBtn').addEventListener('click',closeForm);
+function closeForm(){
+  form.classList.remove('open');
+  document.getElementById('addBtn').style.display='grid';
+  document.getElementById('f-err').style.display='none';
+  ['f-icon','f-title','f-desc','f-url'].forEach(id=>document.getElementById(id).value='');
+}
+ 
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const icon=document.getElementById('f-icon').value.trim()||'✨';
+  const title=document.getElementById('f-title').value.trim();
+  const desc=document.getElementById('f-desc').value.trim();
+  let url=document.getElementById('f-url').value.trim();
+  const err=document.getElementById('f-err');
+ 
+  if(!title){err.textContent='Нужно название';err.style.display='block';return;}
+  if(!url){err.textContent='Нужна ссылка';err.style.display='block';return;}
+  const isRelative=/^[\w][\w\-.]*\.html?$/i.test(url);
+  if(!isRelative){
+    if(!/^https?:\/\//i.test(url)) url='https://'+url;
+    try{new URL(url);}catch(e){err.textContent='Ссылка выглядит неправильно — проверь';err.style.display='block';return;}
+  }
+  custom.push({icon,title,desc,url});
+  persist(()=>{
+    render();closeForm();
+    tg?.HapticFeedback?.notificationOccurred('success');
+    if(!tg?.CloudStorage){
+      err.textContent='';
+    }
+  });
+});
+ 
+/* ---------- edit mode ---------- */
+document.getElementById('editBtn').addEventListener('click',()=>{
+  document.body.classList.toggle('editing');
+  document.getElementById('editBtn').textContent =
+    document.body.classList.contains('editing') ? 'Готово' : 'Изменить список';
+});
+ 
+/* ---------- greet ---------- */
 if(tg){
   tg.ready(); tg.expand();
-  const name = tg.initDataUnsafe?.user?.first_name;
-  if(name) document.getElementById('greet').textContent = 'Привет, ' + name;
+  const name=tg.initDataUnsafe?.user?.first_name;
+  if(name) document.getElementById('greet').textContent='Привет, '+name;
 }
-const h = new Date().getHours();
-const g = document.getElementById('greet');
 if(!tg?.initDataUnsafe?.user?.first_name){
-  g.textContent = h<5 ? 'Доброй ночи' : h<12 ? 'Доброе утро' : h<18 ? 'Добрый день' : 'Добрый вечер';
+  const h=new Date().getHours();
+  document.getElementById('greet').textContent =
+    h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
 }
+ 
+load(render);
 </script>
 </body>
 </html>
