@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>I miei obiettivi — цели 2026</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --ivory:#FBF7EC; --ink:#28241C; --gold:#C99A2E; --lemon:#F2C14E;
+    --green:#3E6B4F; --mag:#B5306E; --card:#FFF; --line:#E5DECB;
+    --muted:#8A8272; --faint:#B3AA96; --rose:#B5485D;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:var(--ivory); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+  .serif{font-family:"Bodoni MT","Didot","Playfair Display",Georgia,serif}
+  .wrap{width:100%; max-width:430px}
+  header{margin-bottom:14px}
+  .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold)}
+  h1{font-size:30px; line-height:1; margin:2px 0 0; font-weight:700}
+  .sub{font-size:12px; color:var(--muted); margin-top:4px}
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:0 8px 24px rgba(40,36,28,.08); padding:20px; margin-bottom:14px}
+  .goalhdr{font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin-bottom:12px; text-align:center}
+  .big{font-size:44px; text-align:center; font-variant-numeric:tabular-nums; font-weight:700}
+  .big small{font-size:16px; color:var(--muted); font-weight:400}
+  .bar{height:8px; border-radius:999px; background:var(--line); overflow:hidden}
+  .fill{height:8px; border-radius:999px; transition:width .3s}
+  .barlbl{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin:4px 0 0}
+  .g{padding:13px 0; border-bottom:1px dashed var(--line)}
+  .g:last-child{border-bottom:none}
+  .g .top{display:flex; align-items:center; gap:10px}
+  .check{width:26px; height:26px; min-width:26px; border-radius:999px; border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:14px; color:#fff; background:transparent}
+  .check.on{background:var(--green); border-color:var(--green)}
+  .g .name{flex:1; font-size:14px; line-height:1.35}
+  .g .name.done{color:var(--faint); text-decoration:line-through}
+  .g .name.cancelled{color:var(--faint); text-decoration:line-through; font-style:italic}
+  .check.off{border-color:var(--line); color:var(--faint); background:var(--ivory)}
+  .xbtn{background:none; border:none; color:var(--faint); font-size:16px; padding:4px 6px; min-width:28px}
+  .xbtn.back{font-size:12px; color:var(--muted); font-weight:500}
+  .g .val{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .g .bar{margin-top:8px}
+  .editor{margin-top:10px; display:grid; grid-template-columns:1fr 64px 64px; gap:8px; align-items:center}
+  .editor .del{grid-column:1/4; text-align:right}
+  input{font-family:inherit; font-size:14px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--ivory); color:var(--ink); width:100%}
+  input:focus{outline:2px solid var(--gold); border-color:transparent}
+  button{cursor:pointer; font-family:inherit; font-size:14px; font-weight:600; border-radius:12px; padding:11px; border:none}
+  .primary{background:var(--ink); color:var(--ivory)}
+  .ghost{background:transparent; border:1px solid var(--ink); color:var(--ink)}
+  .linkbtn{background:none; border:none; color:var(--rose); font-size:12px; padding:6px 0; font-weight:500}
+  .full{width:100%; margin-top:10px}
+  .addrow{display:grid; grid-template-columns:1fr; gap:8px; margin-top:6px}
+  .addnum{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .note{font-size:12px; color:var(--muted); margin-top:12px; line-height:1.5}
+  .seg{display:flex; gap:8px; margin-top:2px}
+  .seg button{flex:1; font-size:13px; padding:9px; border:1px solid var(--line); background:transparent; color:var(--ink)}
+  .seg button.on{background:var(--ink); color:var(--ivory); border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">2026 · до 31 декабря</div>
+    <h1 class="serif">I miei obiettivi</h1>
+    <div class="sub" id="daysLeft"></div>
+  </header>
+  <div class="panel" id="summary"></div>
+  <div class="panel" id="list"></div>
+  <div class="panel" id="adder"></div>
+</div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+const KEY = "obiettivi-v1";
+const cloud = tg && tg.CloudStorage && tg.initData;
+if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+
+function stGet(){
+  return new Promise(res=>{
+    if(cloud){
+      tg.CloudStorage.getItem(KEY,(err,val)=>{
+        if(err||!val) return res(null);
+        try{res(JSON.parse(val))}catch(e){res(null)}
+      });
+    } else {
+      try{res(JSON.parse(localStorage.getItem(KEY)))}catch(e){res(null)}
+    }
+  });
+}
+function stSave(){
+  const val=JSON.stringify(D);
+  if(cloud) tg.CloudStorage.setItem(KEY,val,()=>{});
+  else localStorage.setItem(KEY,val);
+}
+
+// ---------- стартовый список: цели 2026 ----------
+let D={goals:[
+  {id:1,  name:"Получить диплом ВШЭ", type:"bin", done:true},
+  {id:2,  name:"Получить диплом фулл стек", type:"bin", done:true},
+  {id:3,  name:"500 подписчиков", type:"num", cur:208, target:500, unit:""},
+  {id:4,  name:"Подтянуться 1 раз", type:"bin", done:false},
+  {id:5,  name:"Сдать A1 итальянский (экзамен 11.11)", type:"bin", done:false},
+  {id:6,  name:"Спеть на мини-концерте от школы", type:"bin", done:false},
+  {id:7,  name:"Выпустить песню", type:"bin", done:false},
+  {id:8,  name:"Планка 3 минуты", type:"num", cur:105, target:180, unit:"time"},
+  {id:9,  name:"Рельефный пресс весь декабрь", type:"bin", done:false},
+  {id:10, name:"20 книг", type:"num", cur:15, target:20, unit:""},
+  {id:11, name:"6 стран", type:"num", cur:4, target:6, unit:""},
+  {id:12, name:"Заработать 100 000 ₽", type:"num", cur:60848, target:100000, unit:"₽"},
+  {id:13, name:"Сэкономить 100 000 ₽", type:"num", cur:8000, target:100000, unit:"₽"},
+  {id:14, name:"Получить и выполнить фриланс-заказ", type:"bin", done:false},
+  {id:15, name:"Поперечный шпагат — кубик до пола", type:"bin", done:false}
+]};
+
+let openId=null, addType="bin";
+const END=new Date("2026-12-31");
+const daysLeft=()=>Math.max(0,Math.ceil((END-new Date())/864e5));
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const fmtTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const fmtN=n=>n.toLocaleString("ru-RU");
+const fmtVal=(g,v)=>g.unit==="time"?fmtTime(v):g.unit==="₽"?fmtN(v)+" ₽":fmtN(v);
+
+const pctOf=g=>{
+  if(g.type==="bin") return g.done?100:0;
+  return Math.min(100, g.cur/g.target*100);
+};
+const isDone=g=>g.type==="bin"?g.done:g.cur>=g.target;
+
+document.getElementById("daysLeft").textContent=`осталось ${daysLeft()} дней`;
+
+// ---------- действия ----------
+function toggle(id){
+  const g=D.goals.find(x=>x.id===id);
+  if(g.type==="bin"){g.done=!g.done; stSave(); render();}
+  else openId=openId===id?null:id, render();
+}
+function openEdit(id){openId=openId===id?null:id; render();}
+function saveNum(id){
+  const g=D.goals.find(x=>x.id===id);
+  let v;
+  if(g.unit==="time"){
+    const t=document.getElementById("e"+id).value.trim();
+    const mm=t.match(/^(\d+):(\d{1,2})$/);
+    v=mm?parseInt(mm[1])*60+parseInt(mm[2]):parseInt(t,10);
+  } else v=parseInt(String(document.getElementById("e"+id).value).replace(/\s/g,""),10);
+  if(!isNaN(v)&&v>=0){g.cur=v; stSave();}
+  openId=null; render();
+}
+function cancelGoal(id){
+  const g=D.goals.find(x=>x.id===id);
+  g.cancelled=!g.cancelled;
+  if(g.cancelled) openId=null;
+  stSave(); render();
+}
+function delGoal(id){
+  if(!confirm("Удалить цель из списка?")) return;
+  D.goals=D.goals.filter(x=>x.id!==id); openId=null; stSave(); render();
+}
+function setAddType(t){addType=t; renderAdder();}
+function addGoal(){
+  const name=document.getElementById("aName").value.trim();
+  if(!name) return;
+  const id=Math.max(0,...D.goals.map(g=>g.id))+1;
+  if(addType==="bin") D.goals.push({id,name,type:"bin",done:false});
+  else{
+    const cur=parseInt(document.getElementById("aCur").value,10)||0;
+    const target=parseInt(document.getElementById("aTarget").value,10);
+    if(!target||target<=0) return;
+    D.goals.push({id,name,type:"num",cur,target,unit:""});
+  }
+  stSave(); render(); renderAdder();
+}
+
+// ---------- рендер ----------
+function render(){
+  const active=D.goals.filter(g=>!g.cancelled);
+  const done=active.filter(isDone).length;
+  const avg=active.length?active.reduce((s,g)=>s+pctOf(g),0)/active.length:0;
+  document.getElementById("summary").innerHTML=`
+    <div class="goalhdr">общий прогресс года</div>
+    <div class="big serif" style="color:var(--gold)">${done}<small> / ${active.length} целей</small></div>
+    <div class="bar" style="margin-top:12px"><div class="fill" style="width:${avg}%; background:var(--lemon)"></div></div>
+    <div class="barlbl"><span>средний прогресс</span><span>${Math.round(avg)}%</span></div>`;
+
+  document.getElementById("list").innerHTML=D.goals.map(g=>{
+    const p=pctOf(g), fin=isDone(g);
+    const valStr=g.type==="num"?`${fmtVal(g,g.cur)} / ${fmtVal(g,g.target)}`:"";
+    const editor=openId===g.id?`
+      <div class="editor">
+        ${g.type==="num"
+          ?`<input id="e${g.id}" value="${g.unit==='time'?fmtTime(g.cur):g.cur}" placeholder="${g.unit==='time'?'мин:сек':'текущее значение'}">
+            <button class="primary" onclick="saveNum(${g.id})">✓</button>
+            <button class="ghost" onclick="openEdit(${g.id})">✕</button>`
+          :`<div></div><div></div><div></div>`}
+        <div class="del"><button class="linkbtn" onclick="delGoal(${g.id})">удалить цель</button></div>
+      </div>`:"";
+    if(g.cancelled){
+      return `<div class="g">
+        <div class="top">
+          <button class="check off">✕</button>
+          <div class="name cancelled">${esc(g.name)}</div>
+          <button class="xbtn back" onclick="cancelGoal(${g.id})">вернуть</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="g">
+      <div class="top">
+        <button class="check${fin?" on":""}" onclick="toggle(${g.id})">${fin?"✓":""}</button>
+        <div class="name${fin?" done":""}" onclick="openEdit(${g.id})">${esc(g.name)}</div>
+        <div class="val" onclick="openEdit(${g.id})">${valStr}</div>
+        <button class="xbtn" onclick="cancelGoal(${g.id})" title="отменить цель">✕</button>
+      </div>
+      ${g.type==="num"?`<div class="bar"><div class="fill" style="width:${p}%; background:${fin?"var(--green)":"var(--gold)"}"></div></div>`:""}
+      ${editor}
+    </div>`;
+  }).join("");
+}
+function renderAdder(){
+  document.getElementById("adder").innerHTML=`
+    <div class="goalhdr">новая цель</div>
+    <div class="seg">
+      <button class="${addType==='bin'?'on':''}" onclick="setAddType('bin')">сделал / не сделал</button>
+      <button class="${addType==='num'?'on':''}" onclick="setAddType('num')">с прогрессом</button>
+    </div>
+    <div class="addrow">
+      <input id="aName" placeholder="название цели">
+      ${addType==="num"?`<div class="addnum">
+        <input id="aCur" type="number" inputmode="numeric" placeholder="сейчас">
+        <input id="aTarget" type="number" inputmode="numeric" placeholder="цель">
+      </div>`:""}
+      <button class="primary full" style="margin-top:0" onclick="addGoal()">Добавить</button>
+    </div>
+    <div class="note">Числовые цели обновляются тапом по строке. Планку вводи как мин:сек (например 2:10). Крестик справа — отменить цель: она останется в списке зачёркнутой (как EU BS), но перестанет считаться в прогрессе. Передумала — «вернуть».</div>`;
+}
+
+stGet().then(saved=>{
+  if(saved && saved.goals) D=saved;
+  render(); renderAdder();
+});
+render(); renderAdder();
+</script>
+</body>
+</html>
