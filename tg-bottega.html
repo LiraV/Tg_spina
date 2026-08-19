@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>La mia bottega — фриланс</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --ivory:#FBF7EC; --ink:#28241C; --green:#3E6B4F; --gold:#C99A2E;
+    --lemon:#F2C14E; --mag:#B5306E; --card:#FFF; --line:#E5DECB;
+    --muted:#8A8272; --faint:#B3AA96; --rose:#B5485D; --blue:#1D4E89;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:var(--ivory); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+  .serif{font-family:"Bodoni MT","Didot","Playfair Display",Georgia,serif}
+  .wrap{width:100%; max-width:430px}
+  header{margin-bottom:14px}
+  .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--green)}
+  h1{font-size:30px; line-height:1; margin:2px 0 0; font-weight:700}
+  .sub{font-size:12px; color:var(--muted); margin-top:4px}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap; font-size:13px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; font-family:inherit}
+  .chip.on{background:var(--ink); color:var(--ivory); border-color:var(--ink)}
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:0 8px 24px rgba(40,36,28,.08); padding:20px; margin-bottom:14px}
+  .goalhdr{font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin-bottom:12px; text-align:center}
+  .big{font-size:48px; text-align:center; font-variant-numeric:tabular-nums; font-weight:700}
+  .big small{font-size:16px; color:var(--muted); font-weight:400}
+  .bar{height:8px; border-radius:999px; background:var(--line); overflow:hidden; margin-top:10px}
+  .fill{height:8px; border-radius:999px; transition:width .3s}
+  .weekdots{display:flex; gap:6px; justify-content:center; margin:14px 0 4px}
+  .dot{width:34px; height:40px; border-radius:12px; border:1px solid var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; color:var(--muted); gap:1px}
+  .dot b{font-size:14px; color:var(--ink)}
+  .dot.on{background:#3E6B4F14; border-color:var(--green)}
+  .dot.on b{color:var(--green)}
+  .dot.today{border-width:2px; border-color:var(--ink)}
+  button{cursor:pointer; font-family:inherit; font-size:14px; font-weight:600; border-radius:12px; padding:12px; border:none}
+  .primary{background:var(--ink); color:var(--ivory)}
+  .greenBtn{background:var(--green); color:#fff}
+  .ghost{background:transparent; border:1px solid var(--ink); color:var(--ink)}
+  .full{width:100%; margin-top:10px}
+  .stat{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14px; gap:8px}
+  .stat:last-child{border-bottom:none}
+  .note{font-size:12px; color:var(--muted); margin-top:12px; line-height:1.5}
+  input, select{font-family:inherit; font-size:14px; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:var(--ivory); color:var(--ink); width:100%}
+  input:focus{outline:2px solid var(--green); border-color:transparent}
+  .addgrid{display:grid; grid-template-columns:1fr; gap:8px; margin-top:12px}
+  .addgrid .two{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .order{padding:12px 0; border-bottom:1px dashed var(--line)}
+  .order:last-child{border-bottom:none}
+  .order .t{display:flex; justify-content:space-between; gap:8px; font-size:14px}
+  .order .t b{font-variant-numeric:tabular-nums; white-space:nowrap}
+  .order .m{display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px}
+  .badge{font-size:11px; padding:4px 10px; border-radius:999px; border:none; font-weight:600}
+  .b-work{background:#F2C14E33; color:#8a6d1a}
+  .b-sent{background:#1D4E8918; color:var(--blue)}
+  .b-paid{background:#3E6B4F1c; color:var(--green)}
+  .plat{font-size:11px; color:var(--muted)}
+  .x{color:var(--faint); background:none; border:none; padding:2px 6px; font-size:15px}
+  .chk{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line)}
+  .chk:last-child{border-bottom:none}
+  .box{width:24px; height:24px; min-width:24px; border-radius:8px; border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; background:transparent}
+  .box.on{background:var(--green); border-color:var(--green)}
+  .chk span{font-size:14px; line-height:1.35; flex:1}
+  .chk span.done{color:var(--faint); text-decoration:line-through}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">цель: первый заказ выполнен</div>
+    <h1 class="serif">La mia bottega</h1>
+    <div class="sub">активность на фриланс-биржах</div>
+  </header>
+  <div class="chips" id="chips"></div>
+  <div id="main"></div>
+</div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+const KEY = "bottega-v1";
+const cloud = tg && tg.CloudStorage && tg.initData;
+if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+
+function stGet(){
+  return new Promise(res=>{
+    if(cloud){
+      tg.CloudStorage.getItem(KEY,(err,val)=>{
+        if(err||!val) return res(null);
+        try{res(JSON.parse(val))}catch(e){res(null)}
+      });
+    } else {
+      try{res(JSON.parse(localStorage.getItem(KEY)))}catch(e){res(null)}
+    }
+  });
+}
+function stSave(){
+  const val=JSON.stringify(D);
+  if(cloud) tg.CloudStorage.setItem(KEY,val,()=>{});
+  else localStorage.setItem(KEY,val);
+}
+
+let D={
+  bids:{},            // {"2026-08-20": 3}
+  orders:[],          // {id,title,plat,sum,status: work|sent|paid}
+  setup:[
+    {t:"Kwork: зарегистрироваться и заполнить профиль", d:false},
+    {t:"Kwork: загрузить портфолио (лучшие работы по дизайну и вёрстке)", d:false},
+    {t:"Kwork: создать 3–5 кворков с разными услугами", d:false},
+    {t:"Profi.ru: анкета + примеры работ", d:false},
+    {t:"Написать шаблон отклика (2–3 варианта под разные заказы)", d:false},
+    {t:"Отправить первые 5 откликов", d:false}
+  ]
+};
+
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const fmtN=n=>n.toLocaleString("ru-RU");
+const STATUS={work:["в работе","b-work"], sent:["сдан","b-sent"], paid:["оплачен","b-paid"]};
+const NEXT={work:"sent", sent:"paid", paid:"work"};
+
+const TABS=["Отклики","Заказы","Старт"];
+let tab="Отклики";
+function renderChips(){
+  document.getElementById("chips").innerHTML=TABS.map(t=>
+    `<button class="chip${t===tab?" on":""}" onclick="setTab('${t}')">${t}</button>`).join("");
+}
+function setTab(t){tab=t;renderChips();render();}
+
+// ---------- действия ----------
+function addBid(){D.bids[today()]=(D.bids[today()]||0)+1; stSave(); render();}
+function subBid(){const t=today(); D.bids[t]=Math.max(0,(D.bids[t]||0)-1); stSave(); render();}
+function addOrder(){
+  const title=document.getElementById("oTitle").value.trim();
+  const plat=document.getElementById("oPlat").value.trim();
+  const sum=parseInt(String(document.getElementById("oSum").value).replace(/\s/g,""),10)||0;
+  if(!title) return;
+  D.orders.unshift({id:Date.now(), title, plat, sum, status:"work"});
+  stSave(); render();
+}
+function cycleStatus(id){
+  const o=D.orders.find(x=>x.id===id);
+  o.status=NEXT[o.status]; stSave(); render();
+}
+function delOrder(id){
+  if(!confirm("Удалить заказ?")) return;
+  D.orders=D.orders.filter(x=>x.id!==id); stSave(); render();
+}
+function toggleSetup(i){D.setup[i].d=!D.setup[i].d; stSave(); render();}
+
+function weekDots(){
+  const now=new Date(); const wd=(now.getDay()+6)%7;
+  const mon=new Date(now); mon.setDate(now.getDate()-wd);
+  const names=["пн","вт","ср","чт","пт","сб","вс"];
+  let html='<div class="weekdots">';
+  for(let i=0;i<7;i++){
+    const d=new Date(mon); d.setDate(mon.getDate()+i);
+    const key=d.toISOString().slice(0,10);
+    const n=D.bids[key]||0;
+    html+=`<div class="dot${n>0?" on":""}${key===today()?" today":""}">${names[i]}<b>${n||"·"}</b></div>`;
+  }
+  return html+"</div>";
+}
+
+// ---------- рендер ----------
+function render(){
+  const m=document.getElementById("main");
+  if(tab==="Отклики"){
+    const t=D.bids[today()]||0;
+    const total=Object.values(D.bids).reduce((s,n)=>s+n,0);
+    const week=(()=>{const now=new Date(); const wd=(now.getDay()+6)%7;
+      const mon=new Date(now); mon.setDate(now.getDate()-wd); mon.setHours(0,0,0,0);
+      return Object.entries(D.bids).filter(([k])=>new Date(k)>=mon).reduce((s,[,n])=>s+n,0)})();
+    m.innerHTML=`<div class="panel">
+      <div class="goalhdr">откликов сегодня</div>
+      <div class="big serif" style="color:var(--green)">${t}</div>
+      ${weekDots()}
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px">
+        <button class="ghost" onclick="subBid()">−1</button>
+        <button class="greenBtn" onclick="addBid()">Отклик отправлен +1</button>
+      </div>
+      <div class="stat" style="margin-top:14px"><span>на этой неделе</span><b>${week}</b></div>
+      <div class="stat"><span>всего откликов</span><b>${total}</b></div>
+      <div class="note">Фриланс — воронка: заказ приходит не с 1-го отклика, а с 10–20-го. Ритм 3–5 откликов в день превращает «получить заказ» из лотереи в математику. Жми +1 сразу после каждого отправленного.</div>
+    </div>`;
+  }
+  else if(tab==="Заказы"){
+    const paid=D.orders.filter(o=>o.status==="paid");
+    const earned=paid.reduce((s,o)=>s+o.sum,0);
+    const goalDone=paid.length>0;
+    m.innerHTML=`<div class="panel">
+      <div class="goalhdr">заработано на фрилансе</div>
+      <div class="big serif" style="color:var(--gold)">${fmtN(earned)}<small> ₽</small></div>
+      ${goalDone?`<div class="note" style="text-align:center; color:var(--green); font-weight:600">Цель «фриланс-заказ» выполнена! 🎉 Отметь её в obiettivi</div>`
+        :`<div class="note" style="text-align:center">первый оплаченный заказ закроет цель года</div>`}
+    </div>
+    <div class="panel">
+      <div class="goalhdr">заказы · ${D.orders.length}</div>
+      ${D.orders.map(o=>{
+        const [lbl,cls]=STATUS[o.status];
+        return `<div class="order">
+          <div class="t"><span>${esc(o.title)}</span><b>${o.sum?fmtN(o.sum)+" ₽":""}</b></div>
+          <div class="m">
+            <span class="plat">${esc(o.plat||"—")}</span>
+            <span>
+              <button class="badge ${cls}" onclick="cycleStatus(${o.id})">${lbl} →</button>
+              <button class="x" onclick="delOrder(${o.id})">✕</button>
+            </span>
+          </div>
+        </div>`;
+      }).join("")||`<div class="note" style="text-align:center">пока пусто — заказы появятся из откликов</div>`}
+      <div class="addgrid">
+        <input id="oTitle" placeholder="что за заказ (например: логотип для кофейни)">
+        <div class="two">
+          <input id="oPlat" placeholder="биржа">
+          <input id="oSum" type="number" inputmode="numeric" placeholder="сумма ₽">
+        </div>
+        <button class="primary" onclick="addOrder()">Добавить заказ</button>
+      </div>
+      <div class="note">Статус меняется тапом по бейджу: в работе → сдан → оплачен. В «заработано» считаются только оплаченные.</div>
+    </div>`;
+  }
+  else{
+    const done=D.setup.filter(s=>s.d).length;
+    m.innerHTML=`<div class="panel">
+      <div class="goalhdr">запуск · ${done} / ${D.setup.length}</div>
+      <div class="bar"><div class="fill" style="width:${done/D.setup.length*100}%; background:var(--green)"></div></div>
+      <div style="margin-top:10px">
+      ${D.setup.map((s,i)=>`<div class="chk" onclick="toggleSetup(${i})">
+        <div class="box${s.d?" on":""}">${s.d?"✓":""}</div>
+        <span class="${s.d?"done":""}">${esc(s.t)}</span>
+      </div>`).join("")}
+      </div>
+      <div class="note">Это разовая настройка — один вечер, и воронка запущена. У тебя уже есть портфолио по дизайну и вёрстке, так что половина работы сделана до старта. Дальше только вкладка «Отклики».</div>
+    </div>`;
+  }
+}
+
+stGet().then(saved=>{
+  if(saved && saved.orders!==undefined) D=Object.assign(D,saved);
+  renderChips(); render();
+});
+renderChips(); render();
+</script>
+</body>
+</html>
