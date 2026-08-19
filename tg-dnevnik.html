@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Дневник</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#2E2438; --bg-soft:#3A2F47; --card:#463A55; --ink:#F2EEF6; --muted:#B4A8C4;
+    --apricot:#E8A87C; --lilac:#9C8AA5; --line:#5A4D6B; --green:#8FBF9F; --red:#D98B8B;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Manrope',sans-serif;background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:32px 18px 48px}
+  .view{display:none}.view.on{display:block}
+
+  /* ---------- list view ---------- */
+  .hero{text-align:center;margin-bottom:24px}
+  .hero .kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--apricot);margin-bottom:8px}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:34px;line-height:1.1}
+  .hero p{margin-top:6px;color:var(--muted);font-size:13px}
+
+  .new-btn{
+    display:block;width:100%;background:var(--apricot);color:var(--bg);border:none;border-radius:999px;
+    padding:15px;font-family:'Manrope',sans-serif;font-size:14.5px;font-weight:800;cursor:pointer;
+    margin-bottom:22px;transition:transform .15s;
+  }
+  .new-btn:active{transform:scale(.98)}
+
+  .month{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;
+    padding-bottom:6px;border-bottom:1.5px solid var(--line);margin:18px 0 10px;color:var(--muted)}
+  .entry{
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;
+  }
+  .entry:active{border-color:var(--apricot)}
+  .entry .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .entry .date{font-size:12px;font-weight:800;color:var(--apricot);letter-spacing:.04em}
+  .entry .mood{font-size:16px}
+  .entry .preview{
+    font-size:13.5px;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .empty{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 10px;line-height:1.7}
+
+  /* ---------- editor view ---------- */
+  .ed-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .back{background:none;border:none;color:var(--muted);font-family:'Manrope',sans-serif;
+    font-size:13.5px;font-weight:700;cursor:pointer;padding:6px 0}
+  .ed-date{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600}
+
+  .prompt{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;margin-bottom:14px;
+  }
+  .prompt .lab{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--apricot);margin-bottom:4px}
+  .prompt .q{font-size:13.5px;font-style:italic;color:var(--ink)}
+  .prompt .actions{display:flex;gap:14px;margin-top:8px}
+  .prompt button{background:none;border:none;color:var(--muted);font-family:'Manrope',sans-serif;
+    font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+
+  .moods{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+  .moods button{
+    width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg-soft);
+    font-size:20px;cursor:pointer;transition:all .15s;
+  }
+  .moods button.sel{border-color:var(--apricot);background:var(--card);transform:scale(1.1)}
+
+  textarea{
+    width:100%;min-height:260px;background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;
+    padding:16px;color:var(--ink);font-family:'Cormorant Garamond',serif;font-size:17px;line-height:1.65;
+    outline:none;resize:vertical;
+  }
+  textarea:focus{border-color:var(--apricot)}
+  textarea::placeholder{color:#8A7E9A;font-style:italic}
+  .count{text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
+  .count.warn{color:var(--red)}
+
+  .ed-btns{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;border:none;border-radius:999px;padding:14px;cursor:pointer;
+    font-family:'Manrope',sans-serif;font-size:13.5px;font-weight:800;transition:transform .15s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--apricot);color:var(--bg)}
+  .btn.primary.saved{background:var(--green);color:#1E2A22}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid var(--red);flex:0 0 auto;padding:14px 18px}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);flex:0 0 auto;padding:14px 18px}
+  .footer{text-align:center;margin-top:22px;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ LIST ============ -->
+  <div class="view on" id="v-list">
+    <header class="hero">
+      <div class="kicker" id="streak">Дневник</div>
+      <h1>Дневник</h1>
+      <p>Состояние и ценности — своими словами</p>
+    </header>
+    <button class="new-btn" id="newBtn">Новая запись</button>
+    <div id="list"></div>
+  </div>
+
+  <!-- ============ EDITOR ============ -->
+  <div class="view" id="v-edit">
+    <div class="ed-top">
+      <button class="back" id="backBtn">‹ Назад</button>
+      <div class="ed-date" id="edDate"></div>
+    </div>
+
+    <div class="prompt" id="promptBox">
+      <div class="lab">Вопрос для разгона</div>
+      <div class="q" id="promptQ"></div>
+      <div class="actions">
+        <button id="promptUse">Вставить в запись</button>
+        <button id="promptNext">Другой вопрос</button>
+      </div>
+    </div>
+
+    <div class="moods" id="moods"></div>
+
+    <textarea id="text" maxlength="3500" placeholder="Пиши как думается — без правил и красивых формулировок…"></textarea>
+    <div class="count" id="count">0 / 3500</div>
+
+    <div class="ed-btns">
+      <button class="btn ghost" id="copyBtn">⧉</button>
+      <button class="btn danger" id="delBtn" style="display:none">Удалить</button>
+      <button class="btn primary" id="saveBtn">Сохранить</button>
+    </div>
+  </div>
+
+  <p class="footer">Записи хранятся в облаке Telegram — видишь их только ты</p>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){ tg.ready(); tg.expand(); }
+
+const INDEX='j_index', MAXN=180;
+const MOODS=['😞','😕','😐','🙂','✨'];
+const PROMPTS=[
+  'Какое у меня сейчас состояние, если не выбирать «нормально»?',
+  'Что сегодня было по-настоящему моим — а что «как надо»?',
+  'За что я могу себя сегодня поблагодарить?',
+  'Что забрало больше всего энергии? А что вернуло?',
+  'Какая ценность сегодня проявилась в моих действиях?',
+  'О чём я думаю перед сном чаще всего в последние дни?',
+  'Что бы я сделала сегодня иначе, если бы никуда не спешила?',
+  'Чего мне сейчас хочется больше всего — если честно?',
+  'Какой момент дня хочется сохранить в памяти?',
+  'Где сегодня я себя торопила — и зачем?',
+  'Что я сейчас чувствую в теле? Где живёт напряжение?',
+  'Если бы эта неделя была главой книги, как бы она называлась?'
+];
+
+let index=[];         // [{k,d,m,p}] key, dateISO, mood, preview
+let current=null;     // key being edited or null for new
+let mood=null;
+let promptIdx=Math.floor(Math.random()*PROMPTS.length);
+
+/* ---------- storage ---------- */
+function sGet(k,cb){ tg?.CloudStorage ? tg.CloudStorage.getItem(k,(e,v)=>cb(e?null:v)) : cb(sessionStorage.getItem(k)); }
+function sSet(k,v,cb){ tg?.CloudStorage ? tg.CloudStorage.setItem(k,v,()=>cb&&cb()) : (sessionStorage.setItem(k,v),cb&&cb()); }
+function sDel(k,cb){ tg?.CloudStorage ? tg.CloudStorage.removeItem(k,()=>cb&&cb()) : (sessionStorage.removeItem(k),cb&&cb()); }
+
+function loadIndex(cb){
+  sGet(INDEX,v=>{ if(v){try{index=JSON.parse(v)||[]}catch(e){index=[]}} cb(); });
+}
+function saveIndex(cb){ sSet(INDEX,JSON.stringify(index.slice(-MAXN)),cb); }
+
+/* ---------- list ---------- */
+function fmtDate(iso,withTime){
+  const d=new Date(iso);
+  const s=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  return withTime ? s+' · '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : s;
+}
+function monthName(iso){
+  const s=new Date(iso).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  return s[0].toUpperCase()+s.slice(1);
+}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderList(){
+  const box=document.getElementById('list');
+  if(!index.length){
+    box.innerHTML='<div class="empty">Пока пусто.<br>Первая запись — самая смелая.<br>Начни с вопроса, если не знаешь с чего.</div>';
+  } else {
+    let html='',lastMonth='';
+    [...index].reverse().forEach(e=>{
+      const m=monthName(e.d);
+      if(m!==lastMonth){html+=`<div class="month">${m}</div>`;lastMonth=m;}
+      html+=`<div class="entry" data-k="${e.k}">
+        <div class="top"><span class="date">${fmtDate(e.d,true)}</span><span class="mood">${e.m||''}</span></div>
+        <div class="preview">${esc(e.p)}</div>
+      </div>`;
+    });
+    box.innerHTML=html;
+    box.querySelectorAll('.entry').forEach(el=>el.addEventListener('click',()=>openEntry(el.dataset.k)));
+  }
+  // streak line
+  const days=[...new Set(index.map(e=>e.d.slice(0,10)))];
+  let n=0;const d=new Date();
+  if(!days.includes(d.toISOString().slice(0,10))) d.setDate(d.getDate()-1);
+  while(days.includes(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1);}
+  document.getElementById('streak').textContent =
+    n>1 ? `${n} дней подряд` : (index.length? `Записей: ${index.length}` : 'Дневник');
+}
+
+/* ---------- editor ---------- */
+function show(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById(view).classList.add('on');
+  window.scrollTo(0,0);
+}
+function buildMoods(){
+  const box=document.getElementById('moods');
+  box.innerHTML=MOODS.map(m=>`<button data-m="${m}">${m}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    mood = (mood===b.dataset.m) ? null : b.dataset.m;
+    box.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.m===mood));
+    tg?.HapticFeedback?.selectionChanged();
+  }));
+}
+function paintMood(){
+  document.querySelectorAll('#moods button').forEach(x=>x.classList.toggle('sel',x.dataset.m===mood));
+}
+function newEntry(){
+  current=null;mood=null;
+  document.getElementById('text').value='';
+  document.getElementById('count').textContent='0 / 3500';
+  document.getElementById('edDate').textContent=fmtDate(new Date().toISOString(),false);
+  document.getElementById('delBtn').style.display='none';
+  document.getElementById('promptBox').style.display='block';
+  nextPrompt(false);
+  paintMood();
+  show('v-edit');
+}
+function openEntry(k){
+  sGet(k,v=>{
+    let e={};try{e=JSON.parse(v)||{}}catch(err){}
+    current=k;mood=e.m||null;
+    document.getElementById('text').value=e.t||'';
+    document.getElementById('count').textContent=(e.t||'').length+' / 3500';
+    document.getElementById('edDate').textContent=fmtDate(e.d||new Date().toISOString(),true);
+    document.getElementById('delBtn').style.display='block';
+    document.getElementById('promptBox').style.display='none';
+    paintMood();
+    show('v-edit');
+  });
+}
+function nextPrompt(advance){
+  if(advance) promptIdx=(promptIdx+1)%PROMPTS.length;
+  document.getElementById('promptQ').textContent=PROMPTS[promptIdx];
+}
+
+document.getElementById('newBtn').addEventListener('click',newEntry);
+document.getElementById('backBtn').addEventListener('click',()=>show('v-list'));
+document.getElementById('promptNext').addEventListener('click',()=>nextPrompt(true));
+document.getElementById('promptUse').addEventListener('click',()=>{
+  const ta=document.getElementById('text');
+  ta.value=(PROMPTS[promptIdx]+'\n\n'+ta.value).trimEnd()+ (ta.value?'':'');
+  ta.focus();
+  document.getElementById('count').textContent=ta.value.length+' / 3500';
+});
+document.getElementById('text').addEventListener('input',e=>{
+  const c=document.getElementById('count');
+  c.textContent=e.target.value.length+' / 3500';
+  c.classList.toggle('warn',e.target.value.length>3300);
+});
+
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const t=document.getElementById('text').value.trim();
+  if(!t){show('v-list');return;}
+  const now=new Date().toISOString();
+  const k=current||('j_'+Date.now());
+  const existing=index.find(x=>x.k===k);
+  const d=existing?existing.d:now;
+  const entry={d,m:mood,t};
+  sSet(k,JSON.stringify(entry),()=>{
+    const meta={k,d,m:mood,p:t.slice(0,90)};
+    if(existing) Object.assign(existing,meta);
+    else index.push(meta);
+    saveIndex(()=>{
+      renderList();
+      tg?.HapticFeedback?.notificationOccurred('success');
+      const btn=document.getElementById('saveBtn');
+      btn.textContent='Сохранено ✓';btn.classList.add('saved');
+      setTimeout(()=>{btn.textContent='Сохранить';btn.classList.remove('saved');show('v-list');},600);
+    });
+  });
+});
+
+document.getElementById('delBtn').addEventListener('click',()=>{
+  if(!current) return;
+  const doDelete=()=>{
+    sDel(current,()=>{
+      index=index.filter(x=>x.k!==current);
+      saveIndex(()=>{renderList();show('v-list');});
+    });
+  };
+  if(tg?.showConfirm) tg.showConfirm('Удалить запись безвозвратно?',ok=>{if(ok)doDelete();});
+  else if(confirm('Удалить запись безвозвратно?')) doDelete();
+});
+
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const t=document.getElementById('text').value;
+  if(!t) return;
+  const head='Дневник — '+document.getElementById('edDate').textContent+(mood?' '+mood:'');
+  const full=head+'\n\n'+t;
+  try{await navigator.clipboard.writeText(full);}catch(e){
+    const ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+  }
+  const b=document.getElementById('copyBtn');b.textContent='✓';setTimeout(()=>b.textContent='⧉',1500);
+});
+
+buildMoods();
+loadIndex(renderList);
+</script>
+</body>
+</html>
