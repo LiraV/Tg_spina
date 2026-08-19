@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Колесо баланса</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#2E2438; --bg-soft:#3A2F47; --card:#463A55;
+    --ink:#F2EEF6; --muted:#B4A8C4; --apricot:#E8A87C; --line:#5A4D6B;
+    --green:#8FBF9F;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Manrope',sans-serif;background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:28px 18px 48px}
+  .hero{text-align:center;margin-bottom:22px}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:32px;line-height:1.12}
+  .hero p{margin-top:6px;color:var(--muted);font-size:13px}
+
+  .radar-box{background:var(--bg-soft);border:1px solid var(--line);border-radius:22px;padding:16px 8px 4px;margin-bottom:18px}
+  svg#radar{width:100%;height:auto;display:block}
+  .grid-line{stroke:var(--line);stroke-width:1;fill:none}
+  .axis-line{stroke:var(--line);stroke-width:1}
+  .shape{fill:rgba(232,168,124,.28);stroke:var(--apricot);stroke-width:2.5;stroke-linejoin:round;transition:all .3s ease}
+  .dot{fill:var(--apricot);transition:all .3s ease}
+  .ax-label{font-size:10.5px;font-weight:700;fill:var(--muted);text-anchor:middle;font-family:'Manrope',sans-serif}
+  .ax-label.low{fill:var(--apricot)}
+  .center-score{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;fill:var(--ink);text-anchor:middle}
+
+  .srow{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:11px 15px 13px;margin-bottom:8px;transition:border-color .3s}
+  .srow.lowest{border-color:var(--apricot)}
+  .srow .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+  .srow .name{font-size:13.5px;font-weight:700}
+  .srow .val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--apricot)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;
+    background:linear-gradient(to right,var(--apricot) 0%,var(--apricot) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--ink);border:3px solid var(--apricot);margin-top:-8.5px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:var(--line)}
+  input[type=range]::-moz-range-progress{height:5px;border-radius:3px;background:var(--apricot)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--apricot)}
+
+  .insight{background:var(--card);border-radius:18px;padding:18px;margin-top:16px;border:1px solid var(--line)}
+  .eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--apricot);margin-bottom:7px}
+  .headline{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;line-height:1.25;margin-bottom:9px}
+  .q{font-size:13px;color:var(--muted);font-style:italic;border-left:2px solid var(--apricot);padding-left:12px}
+
+  .btn{display:block;width:100%;margin-top:14px;background:var(--apricot);color:var(--bg);
+    border:none;border-radius:999px;padding:14px;font-family:'Manrope',sans-serif;
+    font-size:14px;font-weight:800;letter-spacing:.03em;cursor:pointer;transition:transform .15s,background .2s}
+  .btn:active{transform:scale(.98)}
+  .btn.done{background:var(--green);color:#1E2A22}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:700}
+
+  .history{margin-top:26px}
+  .history h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;
+    padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+  .trend{display:flex;align-items:flex-end;gap:5px;height:64px;margin-bottom:14px;padding:0 2px}
+  .trend .bar{flex:1;background:var(--line);border-radius:4px 4px 0 0;min-height:6px;transition:height .3s;position:relative}
+  .trend .bar.last{background:var(--apricot)}
+  .hitem{display:flex;justify-content:space-between;align-items:center;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;
+    padding:11px 15px;margin-bottom:6px;font-size:13px}
+  .hitem .d{color:var(--muted);font-weight:600}
+  .hitem .a{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--apricot)}
+  .hitem .delta{font-size:11.5px;font-weight:800;margin-left:8px}
+  .delta.up{color:var(--green)} .delta.dn{color:#D98B8B}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+  .footer{text-align:center;margin-top:20px;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Колесо баланса</h1>
+    <p>Отметь, на сколько ты сейчас чувствуешь каждую сферу.<br>Честно, не «как надо».</p>
+  </header>
+
+  <div class="radar-box"><svg id="radar" viewBox="0 0 340 340"></svg></div>
+  <div id="sliders"></div>
+
+  <div class="insight">
+    <div class="eyebrow">Что видно</div>
+    <div class="headline" id="ins-head"></div>
+    <div class="q" id="ins-q"></div>
+  </div>
+
+  <button class="btn" id="saveBtn">Сохранить чек-ин</button>
+  <button class="btn ghost" id="copyBtn">Скопировать текстом для дневника</button>
+
+  <div class="history">
+    <h2>Динамика</h2>
+    <div class="trend" id="trend"></div>
+    <div id="hlist"><div class="empty">Пока нет сохранённых чек-инов.<br>Первый — начало истории.</div></div>
+  </div>
+
+  <p class="footer">Колесо — снимок момента, а не оценка.</p>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){ tg.ready(); tg.expand(); }
+
+const SPHERES = [
+  {name:'Работа и карьера', short:'Работа', q:'Какое одно дело на этой неделе продвинет работу сильнее всего?'},
+  {name:'Учёба', short:'Учёба', q:'Что можно сделать за 25 минут уже сегодня, чтобы учёба перестала висеть фоном?'},
+  {name:'Блог и творчество', short:'Блог', q:'Какой самый маленький шаг вернёт удовольствие от творчества — без цели и KPI?'},
+  {name:'Здоровье и сон', short:'Здоровье', q:'Что сегодня вечером поможет лечь так, чтобы утро было добрее?'},
+  {name:'Близкие люди', short:'Близкие', q:'Кому хочется написать или позвонить просто так — не по делу?'},
+  {name:'Отдых и замедление', short:'Отдых', q:'Где в этой неделе спрятан час, который можно отдать себе — без телефона?'},
+  {name:'Финансы', short:'Финансы', q:'Какая одна покупка из очереди на самом деле не нужна, если посмотреть честно?'},
+  {name:'Состояние и настроение', short:'Состояние', q:'Что сегодня дало +1 к настроению? Как повторить это завтра?'}
+];
+let values = SPHERES.map(()=>5);
+let history = [];
+const KEY='wheel_history', MAX=52;
+const CX=170, CY=175, R=118, LR=148;
+
+function pt(i,r){const a=(Math.PI*2*i/SPHERES.length)-Math.PI/2;return [CX+r*Math.cos(a),CY+r*Math.sin(a)];}
+
+function buildRadar(){
+  const svg=document.getElementById('radar');let s='';
+  [0.25,0.5,0.75,1].forEach(f=>{s+=`<polygon class="grid-line" points="${SPHERES.map((_,i)=>pt(i,R*f).join(',')).join(' ')}"/>`});
+  SPHERES.forEach((sp,i)=>{
+    const [x2,y2]=pt(i,R);s+=`<line class="axis-line" x1="${CX}" y1="${CY}" x2="${x2}" y2="${y2}"/>`;
+    const [lx,ly]=pt(i,LR);s+=`<text class="ax-label" id="lab-${i}" x="${lx}" y="${ly+3}">${sp.short}</text>`;
+  });
+  s+=`<polygon class="shape" id="shape" points=""/>`;
+  SPHERES.forEach((_,i)=>{s+=`<circle class="dot" id="dot-${i}" r="4" cx="${CX}" cy="${CY}"/>`});
+  s+=`<text class="center-score" id="avg" x="${CX}" y="${CY+4}"></text>`;
+  svg.innerHTML=s;
+}
+
+function buildSliders(){
+  document.getElementById('sliders').innerHTML = SPHERES.map((sp,i)=>`
+    <div class="srow" id="row-${i}">
+      <div class="top"><span class="name">${sp.name}</span><span class="val" id="val-${i}">5</span></div>
+      <input type="range" min="1" max="10" value="5" id="sl-${i}" aria-label="${sp.name}">
+    </div>`).join('');
+  SPHERES.forEach((_,i)=>{
+    const sl=document.getElementById('sl-'+i);
+    const paint=()=>sl.style.setProperty('--fill',((sl.value-1)/9*100)+'%');
+    paint();
+    sl.addEventListener('input',()=>{
+      values[i]=+sl.value;
+      document.getElementById('val-'+i).textContent=sl.value;
+      paint();render();
+      tg?.HapticFeedback?.selectionChanged();
+    });
+  });
+}
+
+function avgOf(v){return v.reduce((a,b)=>a+b,0)/v.length;}
+
+function render(){
+  document.getElementById('shape').setAttribute('points', values.map((v,i)=>pt(i,R*v/10).join(',')).join(' '));
+  values.forEach((v,i)=>{const [x,y]=pt(i,R*v/10);const d=document.getElementById('dot-'+i);d.setAttribute('cx',x);d.setAttribute('cy',y);});
+  document.getElementById('avg').textContent=avgOf(values).toFixed(1);
+
+  const min=Math.min(...values),max=Math.max(...values);
+  const minIdx=values.indexOf(min),maxIdx=values.indexOf(max);
+  SPHERES.forEach((_,i)=>{
+    document.getElementById('lab-'+i).classList.toggle('low',i===minIdx&&min<5);
+    document.getElementById('row-'+i).classList.toggle('lowest',i===minIdx&&min<5);
+  });
+  const head=document.getElementById('ins-head'),q=document.getElementById('ins-q');
+  const spread=max-min;
+  if(spread<=2&&min>=6){
+    head.textContent='Колесо ровное — редкий момент. Зафиксируй, что этому помогло.';
+    q.textContent='Что из последних недель стоит сохранить как правило, а не как случайность?';
+  }else if(min<=3){
+    head.textContent=`Сильнее всего проседает: ${SPHERES[minIdx].name.toLowerCase()} (${min}/10).`;
+    q.textContent=SPHERES[minIdx].q;
+  }else if(spread>=5){
+    head.textContent=`${SPHERES[maxIdx].name} тянет вверх (${max}), а ${SPHERES[minIdx].name.toLowerCase()} отстаёт (${min}).`;
+    q.textContent=SPHERES[minIdx].q;
+  }else{
+    head.textContent=`Точка роста на эту неделю: ${SPHERES[minIdx].name.toLowerCase()} (${min}/10).`;
+    q.textContent=SPHERES[minIdx].q;
+  }
+}
+
+/* ---------- storage ---------- */
+function loadHistory(cb){
+  if(tg?.CloudStorage){
+    tg.CloudStorage.getItem(KEY,(err,val)=>{
+      if(!err&&val){try{history=JSON.parse(val)||[]}catch(e){history=[]}}
+      cb();
+    });
+  } else cb();
+}
+function saveHistory(cb){
+  const data=JSON.stringify(history.slice(-MAX));
+  if(tg?.CloudStorage){ tg.CloudStorage.setItem(KEY,data,()=>cb&&cb()); }
+  else cb&&cb();
+}
+
+function renderHistory(){
+  const list=document.getElementById('hlist'), trend=document.getElementById('trend');
+  if(!history.length){
+    list.innerHTML='<div class="empty">Пока нет сохранённых чек-инов.<br>Первый — начало истории.</div>';
+    trend.innerHTML='';return;
+  }
+  const last12=history.slice(-12);
+  trend.innerHTML=last12.map((h,i)=>{
+    const a=avgOf(h.v);
+    return `<div class="bar ${i===last12.length-1?'last':''}" style="height:${Math.max(8,a/10*100)}%" title="${a.toFixed(1)}"></div>`;
+  }).join('');
+  list.innerHTML=history.slice().reverse().slice(0,8).map((h,i,arr)=>{
+    const a=avgOf(h.v);
+    const prev=history[history.indexOf(h)-1];
+    let delta='';
+    if(prev){
+      const d=a-avgOf(prev.v);
+      if(Math.abs(d)>=0.05) delta=`<span class="delta ${d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}</span>`;
+    }
+    const dt=new Date(h.d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+    return `<div class="hitem"><span class="d">${dt}</span><span><span class="a">${a.toFixed(1)}</span>${delta}</span></div>`;
+  }).join('');
+}
+
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const today=new Date().toISOString().slice(0,10);
+  const existing=history.findIndex(h=>h.d===today);
+  const entry={d:today,v:[...values]};
+  if(existing>=0) history[existing]=entry; else history.push(entry);
+  saveHistory(()=>{
+    renderHistory();
+    const btn=document.getElementById('saveBtn');
+    btn.textContent='Сохранено ✓';btn.classList.add('done');
+    tg?.HapticFeedback?.notificationOccurred('success');
+    setTimeout(()=>{btn.textContent='Сохранить чек-ин';btn.classList.remove('done')},2000);
+  });
+});
+
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const d=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  const minIdx=values.indexOf(Math.min(...values));
+  const text=`Колесо баланса — ${d}\n\n${SPHERES.map((sp,i)=>`${sp.name}: ${values[i]}/10`).join('\n')}\n\nСредняя: ${avgOf(values).toFixed(1)}\nВопрос недели: ${SPHERES[minIdx].q}\nМой ответ: `;
+  const btn=document.getElementById('copyBtn');
+  try{await navigator.clipboard.writeText(text);}catch(e){
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+  }
+  btn.textContent='Скопировано ✓';
+  setTimeout(()=>btn.textContent='Скопировать текстом для дневника',2000);
+});
+
+buildRadar();buildSliders();render();
+loadHistory(renderHistory);
+</script>
+</body>
+</html>

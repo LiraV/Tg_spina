@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спина · утро</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Спина · утро">
+<meta name="theme-color" content="#EFEDF3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23EFEDF3'/%3E%3Ccircle cx='50' cy='62' r='24' fill='%23E8A87C'/%3E%3Crect x='16' y='62' width='68' height='6' rx='3' fill='%232E2438'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EFEDF3;
+    --card:#FBFAFC;
+    --ink:#2E2438;
+    --muted:#7A6E88;
+    --lilac:#9C8AA5;
+    --lilac-soft:#E3DDEA;
+    --apricot:#E8A87C;
+    --apricot-soft:#F8E8DC;
+    --line:#D8D2E0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Manrope',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:36px 20px 48px}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center;margin-bottom:34px}
+  .hero .sun{
+    width:64px;height:36px;margin:0 auto 14px;position:relative;overflow:hidden;
+  }
+  .hero .sun::before{
+    content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:56px;height:56px;border-radius:50%;
+    background:radial-gradient(circle at 50% 65%, var(--apricot) 0%, #F3C9A6 55%, transparent 72%);
+  }
+  .hero .sun::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink);opacity:.85;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;font-size:34px;line-height:1.15;letter-spacing:.01em;
+  }
+  .hero p{
+    margin-top:8px;color:var(--muted);font-size:13.5px;font-weight:500;
+  }
+  .hero .total{
+    display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+    background:var(--ink);color:#F5F2F8;border-radius:999px;
+    padding:7px 16px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .hero .total .dot{width:6px;height:6px;border-radius:50%;background:var(--apricot)}
+
+  /* ---------- blocks ---------- */
+  .block{margin-bottom:26px}
+  .block-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding:0 4px 10px;border-bottom:2px solid var(--ink);margin-bottom:14px;
+  }
+  .block-head h2{
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;
+  }
+  .block-head .time{
+    font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;
+  }
+
+  .ex{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px 16px 15px;margin-bottom:10px;
+    display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;
+  }
+  .ex .pic{
+    width:44px;height:44px;border-radius:12px;background:var(--lilac-soft);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .ex .pic svg{width:30px;height:30px;stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .ex h3{font-size:15.5px;font-weight:700;margin-bottom:2px}
+  .ex .dose{
+    display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;
+    color:var(--ink);background:var(--apricot-soft);border-radius:999px;
+    padding:2px 9px;margin-bottom:6px;
+  }
+  .ex p{font-size:13px;color:var(--muted)}
+  .ex.key{border:1.5px solid var(--apricot)}
+  .ex.key .pic{background:var(--apricot-soft)}
+  .ex.key .tag{
+    font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:#C77F4E;margin-bottom:3px;display:block;
+  }
+
+  /* ---------- rules ---------- */
+  .rules{
+    background:var(--ink);color:#EDE8F2;border-radius:18px;
+    padding:20px 20px 18px;margin-top:30px;
+  }
+  .rules h2{
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-size:20px;
+    color:#fff;margin-bottom:10px;
+  }
+  .rules ul{list-style:none}
+  .rules li{
+    font-size:13px;padding-left:18px;position:relative;margin-bottom:8px;
+  }
+  .rules li::before{
+    content:"";position:absolute;left:0;top:7px;width:7px;height:7px;
+    border-radius:50%;background:var(--apricot);
+  }
+  .rules li:last-child{margin-bottom:0}
+  .footer{
+    text-align:center;margin-top:22px;color:var(--muted);
+    font-size:11.5px;font-weight:500;letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="sun" aria-hidden="true"></div>
+    <h1>Утренняя программа<br>для спины</h1>
+    <p>лопатки · поясница · кор — каждое утро</p>
+    <span class="total"><span class="dot"></span>≈ 10 минут</span>
+  </header>
+
+  <!-- РАЗМИНКА -->
+  <section class="block">
+    <div class="block-head">
+      <h2>Разминка</h2><span class="time">~3 мин</span>
+    </div>
+
+    <div class="ex">
+      <div class="pic"><svg viewBox="0 0 32 32"><path d="M6 20 Q16 12 26 20"/><path d="M6 24 Q16 30 26 24"/><circle cx="27" cy="18" r="2"/></svg></div>
+      <div>
+        <h3>Кошка-корова</h3>
+        <span class="dose">10 медленных повторов</span>
+        <p>На четвереньках: выдох — округляй спину, вдох — мягкий прогиб. Дыхание в такт.</p>
+      </div>
+    </div>
+
+    <div class="ex">
+      <div class="pic"><svg viewBox="0 0 32 32"><circle cx="16" cy="8" r="3"/><path d="M16 12 V22"/><path d="M9 15 A8 8 0 0 1 23 15"/></svg></div>
+      <div>
+        <h3>Плечи и лопатки</h3>
+        <span class="dose">10 + 10 раз</span>
+        <p>Круги плечами назад, затем свести-развести лопатки. Сидя или стоя.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- КОР -->
+  <section class="block">
+    <div class="block-head">
+      <h2>Кор и опора</h2><span class="time">~4 мин</span>
+    </div>
+
+    <div class="ex key">
+      <div class="pic"><svg viewBox="0 0 32 32"><path d="M4 24 H20"/><circle cx="7" cy="21" r="2.5"/><path d="M10 23 H18"/><path d="M18 23 V14"/><path d="M18 14 H25"/></svg></div>
+      <div>
+        <span class="tag">Главное упражнение</span>
+        <h3>Dead bug — поясница в пол</h3>
+        <span class="dose">3 × 20–30 сек · затем по 8 опусканий ноги</span>
+        <p>Лёжа на спине, ноги в table top, поясница вжата в пол. Держи, дыши животом. Когда легко — медленно опускай по одной ноге пяткой к полу.</p>
+      </div>
+    </div>
+
+    <div class="ex">
+      <div class="pic"><svg viewBox="0 0 32 32"><path d="M4 24 H28"/><circle cx="6" cy="21" r="2.5"/><path d="M9 22 L18 14 L24 20"/><path d="M24 20 V24"/></svg></div>
+      <div>
+        <h3>Ягодичный мост</h3>
+        <span class="dose">12–15 раз</span>
+        <p>Лёжа, стопы у таза: поднимай таз, сжимая ягодицы наверху. Разгружает поясницу.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАСТЯЖКА -->
+  <section class="block">
+    <div class="block-head">
+      <h2>Растяжка</h2><span class="time">~3 мин</span>
+    </div>
+
+    <div class="ex">
+      <div class="pic"><svg viewBox="0 0 32 32"><path d="M8 24 Q8 14 18 14"/><path d="M18 14 L26 20"/><circle cx="8" cy="26" r="2"/></svg></div>
+      <div>
+        <h3>«Нитка в иголку»</h3>
+        <span class="dose">30 сек на сторону</span>
+        <p>С четверенек рука проходит под корпусом, плечо к полу. Растяжка между лопаток.</p>
+      </div>
+    </div>
+
+    <div class="ex">
+      <div class="pic"><svg viewBox="0 0 32 32"><path d="M5 24 Q10 24 14 20 Q20 14 27 15"/><circle cx="27" cy="12" r="2.5"/></svg></div>
+      <div>
+        <h3>Поза ребёнка с уводом рук</h3>
+        <span class="dose">30 сек вправо + 30 сек влево</span>
+        <p>Таз к пяткам, руки тянутся вперёд и в сторону — раскрывается бок и лопатка.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="rules">
+    <h2>Правила</h2>
+    <ul>
+      <li>Всё — в диапазоне «приятное натяжение», без боли. Прострел или острая боль — упражнение пропускаем.</li>
+      <li>Критерий в dead bug: поясница не отрывается от пола. Отрывается — уменьшай амплитуду.</li>
+      <li>Днём вставай из-за стола каждые 45–60 минут — это работает лучше любого комплекса.</li>
+    </ul>
+  </div>
+
+  <div class="rules" style="margin-top:14px">
+    <h2>Трекер</h2>
+    <div id="week" style="display:flex;gap:8px;justify-content:center;margin:6px 0 14px"></div>
+    <button id="doneBtn" style="display:block;width:100%;background:var(--apricot);color:var(--ink);border:none;border-radius:999px;padding:14px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;cursor:pointer">Отметить: сделала сегодня</button>
+    <p id="streak" style="text-align:center;margin-top:10px;font-size:12.5px;color:#CBBFD9"></p>
+  </div>
+
+  <p class="footer">Комплекс для профилактики · не заменяет осмотр специалиста</p>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){ tg.ready(); tg.expand(); }
+const KEY='back_days';
+let days=[];
+
+function iso(d){return d.toISOString().slice(0,10);}
+function load(cb){
+  if(tg?.CloudStorage){
+    tg.CloudStorage.getItem(KEY,(err,val)=>{
+      if(!err&&val){try{days=JSON.parse(val)||[]}catch(e){days=[]}}
+      cb();
+    });
+  } else cb();
+}
+function save(cb){
+  const data=JSON.stringify(days.slice(-90));
+  if(tg?.CloudStorage){tg.CloudStorage.setItem(KEY,data,()=>cb&&cb());}
+  else cb&&cb();
+}
+function streakCount(){
+  let n=0;const d=new Date();
+  if(!days.includes(iso(d))) d.setDate(d.getDate()-1);
+  while(days.includes(iso(d))){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function renderTracker(){
+  const week=document.getElementById('week');
+  const names=['пн','вт','ср','чт','пт','сб','вс'];
+  const today=new Date();
+  const monday=new Date(today);
+  monday.setDate(today.getDate()-((today.getDay()+6)%7));
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=new Date(monday);d.setDate(monday.getDate()+i);
+    const done=days.includes(iso(d));
+    const isToday=iso(d)===iso(today);
+    html+=`<div style="text-align:center">
+      <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+        background:${done?'var(--apricot)':'transparent'};
+        border:1.5px solid ${done?'var(--apricot)':(isToday?'#CBBFD9':'#5A4D6B')};
+        color:${done?'var(--ink)':'#CBBFD9'};font-size:12px;font-weight:700">${done?'✓':''}</div>
+      <div style="font-size:10px;color:#9C8AA5;margin-top:4px">${names[i]}</div></div>`;
+  }
+  week.innerHTML=html;
+  const s=streakCount();
+  document.getElementById('streak').textContent = s>0 ? `Серия: ${s} ${s%10===1&&s%100!==11?'день':(s%10>=2&&s%10<=4&&(s%100<10||s%100>=20)?'дня':'дней')} подряд` : 'Начни серию сегодня';
+  const btn=document.getElementById('doneBtn');
+  if(days.includes(iso(new Date()))){btn.textContent='Сегодня сделано ✓';btn.style.background='#8FBF9F';}
+}
+document.getElementById('doneBtn').addEventListener('click',()=>{
+  const t=iso(new Date());
+  if(!days.includes(t)){days.push(t);save(renderTracker);tg?.HapticFeedback?.notificationOccurred('success');}
+});
+load(renderTracker);
+</script>
+</body>
+</html>
