@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Параметры</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#2E2438; --bg-soft:#3A2F47; --card:#463A55; --ink:#F2EEF6; --muted:#B4A8C4;
+    --apricot:#E8A87C; --lilac:#9C8AA5; --line:#5A4D6B; --green:#8FBF9F; --red:#D98B8B;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:32px 18px 48px}
+
+  .hero{text-align:center;margin-bottom:22px}
+  .hero .kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--apricot);margin-bottom:8px}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:34px;line-height:1.1}
+  .hero p{margin-top:6px;color:var(--muted);font-size:13px}
+
+  /* ---------- current ---------- */
+  .now{
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:22px;
+    padding:20px;text-align:center;margin-bottom:14px;
+  }
+  .now .lab{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .now .big{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:600;line-height:1.1;margin:2px 0}
+  .now .big small{font-size:22px;color:var(--muted)}
+  .now .delta{font-size:12.5px;font-weight:700;color:var(--apricot)}
+  .now .when{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+  /* ---------- chart ---------- */
+  .chart-box{background:var(--bg-soft);border:1px solid var(--line);border-radius:22px;padding:16px 12px 8px;margin-bottom:14px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:0 4px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{
+    flex-shrink:0;background:transparent;border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:700;
+    padding:6px 12px;cursor:pointer;transition:all .15s;
+  }
+  .tabs button.on{background:var(--apricot);border-color:var(--apricot);color:var(--bg)}
+  svg#chart{width:100%;height:auto;display:block}
+  .chart-empty{text-align:center;color:var(--muted);font-size:12.5px;padding:30px 10px}
+
+  /* ---------- form ---------- */
+  .form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}
+  .form h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:4px}
+  .form .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{position:relative}
+  .field.main{grid-column:1 / -1}
+  .field label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  .field input{
+    width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;
+    padding:12px 40px 12px 14px;color:var(--ink);font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;outline:none;
+  }
+  .field.main input{border-color:var(--apricot);font-size:20px;padding:14px 44px 14px 16px}
+  .field input:focus{border-color:var(--apricot)}
+  .field .unit{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--muted);font-weight:700}
+  .field.main .unit{bottom:16px}
+  .save{
+    display:block;width:100%;margin-top:14px;background:var(--apricot);color:var(--bg);
+    border:none;border-radius:999px;padding:14px;font-family:'Manrope',sans-serif;
+    font-size:14px;font-weight:800;cursor:pointer;transition:transform .15s,background .2s;
+  }
+  .save:active{transform:scale(.98)}
+  .save.done{background:var(--green);color:#1E2A22}
+
+  /* ---------- history ---------- */
+  .history h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;
+    padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:10px}
+  .hrow{
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;
+    padding:12px 15px;margin-bottom:7px;
+  }
+  .hrow .top{display:flex;justify-content:space-between;align-items:center}
+  .hrow .d{font-size:12px;font-weight:800;color:var(--apricot)}
+  .hrow .w{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600}
+  .hrow .extra{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .hrow .del{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 0 0 12px}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:20px 10px;line-height:1.7}
+  .footer{text-align:center;margin-top:20px;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker" id="kicker">Параметры</div>
+    <h1>Параметры тела</h1>
+    <p>Замеры в одном месте — динамика без оценок</p>
+  </header>
+
+  <div class="now" id="now" style="display:none">
+    <div class="lab">Текущий вес</div>
+    <div class="big"><span id="nowW">—</span> <small>кг</small></div>
+    <div class="delta" id="nowD"></div>
+    <div class="when" id="nowWhen"></div>
+  </div>
+
+  <div class="chart-box" id="chartBox" style="display:none">
+    <div class="tabs" id="tabs"></div>
+    <svg id="chart" viewBox="0 0 340 170"></svg>
+  </div>
+
+  <div class="form">
+    <h2>Новый замер</h2>
+    <div class="sub" id="today"></div>
+    <div class="grid">
+      <div class="field main">
+        <label>Вес</label>
+        <input id="in-w" type="text" inputmode="decimal" placeholder="0.0">
+        <span class="unit">кг</span>
+      </div>
+      <div class="field"><label>% жира</label><input id="in-f" type="text" inputmode="decimal" placeholder="—"><span class="unit">%</span></div>
+      <div class="field"><label>Талия</label><input id="in-wa" type="text" inputmode="decimal" placeholder="—"><span class="unit">см</span></div>
+      <div class="field"><label>Бёдра</label><input id="in-hi" type="text" inputmode="decimal" placeholder="—"><span class="unit">см</span></div>
+      <div class="field"><label>Грудь</label><input id="in-ch" type="text" inputmode="decimal" placeholder="—"><span class="unit">см</span></div>
+      <div class="field"><label>Рука</label><input id="in-ar" type="text" inputmode="decimal" placeholder="—"><span class="unit">см</span></div>
+      <div class="field"><label>Бедро</label><input id="in-th" type="text" inputmode="decimal" placeholder="—"><span class="unit">см</span></div>
+    </div>
+    <button class="save" id="saveBtn">Сохранить замер</button>
+  </div>
+
+  <div class="history">
+    <h2>История</h2>
+    <div id="hlist"><div class="empty">Пока нет замеров.<br>Вес — главное, остальное по желанию.</div></div>
+  </div>
+
+  <p class="footer">Данные хранятся в облаке Telegram — видишь их только ты</p>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){ tg.ready(); tg.expand(); }
+
+const INDEX='b_index', MAXN=200;
+const PARAMS=[
+  {id:'w', name:'Вес',   unit:'кг'},
+  {id:'f', name:'% жира',unit:'%'},
+  {id:'wa',name:'Талия', unit:'см'},
+  {id:'hi',name:'Бёдра', unit:'см'},
+  {id:'ch',name:'Грудь', unit:'см'},
+  {id:'ar',name:'Рука',  unit:'см'},
+  {id:'th',name:'Бедро', unit:'см'}
+];
+let dates=[];      // sorted ISO dates
+let cache={};      // date -> entry
+let tab='w';
+
+function sGet(k,cb){ tg?.CloudStorage ? tg.CloudStorage.getItem(k,(e,v)=>cb(e?null:v)) : cb(sessionStorage.getItem(k)); }
+function sSet(k,v,cb){ tg?.CloudStorage ? tg.CloudStorage.setItem(k,v,()=>cb&&cb()) : (sessionStorage.setItem(k,v),cb&&cb()); }
+function sDel(k,cb){ tg?.CloudStorage ? tg.CloudStorage.removeItem(k,()=>cb&&cb()) : (sessionStorage.removeItem(k),cb&&cb()); }
+function sGetMany(keys,cb){
+  if(tg?.CloudStorage){ tg.CloudStorage.getItems(keys,(e,vals)=>cb(e?{}:vals||{})); }
+  else { const o={};keys.forEach(k=>o[k]=sessionStorage.getItem(k));cb(o); }
+}
+
+function num(v){ const n=parseFloat(String(v).replace(',','.')); return isFinite(n)?n:null; }
+function fmt(n){ return n==null?'':(Math.round(n*10)/10).toString().replace('.',','); }
+function fmtDate(iso){ return new Date(iso+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}); }
+
+function loadAll(cb){
+  sGet(INDEX,v=>{
+    if(v){try{dates=JSON.parse(v)||[]}catch(e){dates=[]}}
+    dates.sort();
+    if(!dates.length){cb();return;}
+    const keys=dates.map(d=>'b_'+d);
+    sGetMany(keys,vals=>{
+      dates.forEach(d=>{
+        try{cache[d]=JSON.parse(vals['b_'+d])||{}}catch(e){cache[d]={}}
+      });
+      cb();
+    });
+  });
+}
+
+function series(pid){
+  return dates.map(d=>({d,v:cache[d]?.[pid]})).filter(x=>x.v!=null);
+}
+
+function renderNow(){
+  const s=series('w');
+  const box=document.getElementById('now');
+  if(!s.length){box.style.display='none';return;}
+  box.style.display='block';
+  const last=s[s.length-1];
+  document.getElementById('nowW').textContent=fmt(last.v);
+  document.getElementById('nowWhen').textContent='замер: '+fmtDate(last.d);
+  const dEl=document.getElementById('nowD');
+  if(s.length>1){
+    const diff=last.v-s[s.length-2].v;
+    dEl.textContent = (diff>0?'+':'')+fmt(diff)+' кг с прошлого замера';
+  } else dEl.textContent='первый замер — точка отсчёта';
+  const total = s.length>1 ? last.v-s[0].v : null;
+  document.getElementById('kicker').textContent =
+    total!=null ? `С начала: ${total>0?'+':''}${fmt(total)} кг` : 'Параметры';
+}
+
+function renderTabs(){
+  const withData=PARAMS.filter(p=>series(p.id).length);
+  const box=document.getElementById('chartBox');
+  if(!withData.length){box.style.display='none';return;}
+  box.style.display='block';
+  if(!withData.find(p=>p.id===tab)) tab=withData[0].id;
+  document.getElementById('tabs').innerHTML=withData.map(p=>
+    `<button class="${p.id===tab?'on':''}" data-p="${p.id}">${p.name}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+    tab=b.dataset.p;renderTabs();renderChart();
+  }));
+}
+
+function renderChart(){
+  const svg=document.getElementById('chart');
+  const s=series(tab).slice(-16);
+  if(s.length<2){
+    svg.innerHTML=`<text x="170" y="90" text-anchor="middle" fill="#B4A8C4" font-size="12" font-family="Manrope">Нужно минимум два замера — появится график</text>`;
+    return;
+  }
+  const P=PARAMS.find(p=>p.id===tab);
+  const W=340,H=170,pl=14,pr=40,pt=24,pb=26;
+  const vs=s.map(x=>x.v);
+  let min=Math.min(...vs),max=Math.max(...vs);
+  const pad=Math.max((max-min)*0.15,0.5);min-=pad;max+=pad;
+  const X=i=>pl+(W-pl-pr)*(s.length===1?0.5:i/(s.length-1));
+  const Y=v=>pt+(H-pt-pb)*(1-(v-min)/(max-min));
+  let out='';
+  // grid
+  [0.5].forEach(f=>{out+=`<line x1="${pl}" y1="${pt+(H-pt-pb)*f}" x2="${W-pr}" y2="${pt+(H-pt-pb)*f}" stroke="#5A4D6B" stroke-width="1" stroke-dasharray="3 4"/>`;});
+  // area
+  const pts=s.map((x,i)=>`${X(i)},${Y(x.v)}`).join(' ');
+  out+=`<polygon points="${pl},${H-pb} ${pts} ${X(s.length-1)},${H-pb}" fill="rgba(232,168,124,.14)"/>`;
+  out+=`<polyline points="${pts}" fill="none" stroke="#E8A87C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s.forEach((x,i)=>{
+    out+=`<circle cx="${X(i)}" cy="${Y(x.v)}" r="${i===s.length-1?4.5:3}" fill="${i===s.length-1?'#E8A87C':'#3A2F47'}" stroke="#E8A87C" stroke-width="2"/>`;
+  });
+  // labels: first, last values
+  out+=`<text x="${X(0)}" y="${Y(s[0].v)-9}" text-anchor="middle" fill="#B4A8C4" font-size="10" font-weight="700" font-family="Manrope">${fmt(s[0].v)}</text>`;
+  out+=`<text x="${X(s.length-1)+4}" y="${Y(s[s.length-1].v)-9}" text-anchor="middle" fill="#F2EEF6" font-size="11" font-weight="800" font-family="Manrope">${fmt(s[s.length-1].v)}</text>`;
+  // date labels
+  out+=`<text x="${X(0)}" y="${H-8}" text-anchor="start" fill="#8A7E9A" font-size="9.5" font-family="Manrope">${fmtDate(s[0].d)}</text>`;
+  out+=`<text x="${X(s.length-1)}" y="${H-8}" text-anchor="end" fill="#8A7E9A" font-size="9.5" font-family="Manrope">${fmtDate(s[s.length-1].d)}</text>`;
+  svg.innerHTML=out;
+}
+
+function renderHistory(){
+  const box=document.getElementById('hlist');
+  if(!dates.length){
+    box.innerHTML='<div class="empty">Пока нет замеров.<br>Вес — главное, остальное по желанию.</div>';return;
+  }
+  box.innerHTML=[...dates].reverse().slice(0,14).map(d=>{
+    const e=cache[d]||{};
+    const extras=PARAMS.slice(1).filter(p=>e[p.id]!=null)
+      .map(p=>`${p.name} ${fmt(e[p.id])}`).join(' · ');
+    return `<div class="hrow">
+      <div class="top">
+        <span class="d">${fmtDate(d)}</span>
+        <span>
+          <span class="w">${e.w!=null?fmt(e.w)+' кг':'—'}</span>
+          <button class="del" data-d="${d}">✕</button>
+        </span>
+      </div>
+      ${extras?`<div class="extra">${extras}</div>`:''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.del').forEach(btn=>btn.addEventListener('click',()=>{
+    const d=btn.dataset.d;
+    const doDelete=()=>{
+      sDel('b_'+d,()=>{
+        dates=dates.filter(x=>x!==d);delete cache[d];
+        sSet(INDEX,JSON.stringify(dates),renderAll);
+      });
+    };
+    if(tg?.showConfirm) tg.showConfirm(`Удалить замер за ${fmtDate(d)}?`,ok=>{if(ok)doDelete();});
+    else if(confirm(`Удалить замер за ${fmtDate(d)}?`)) doDelete();
+  }));
+}
+
+function renderAll(){renderNow();renderTabs();renderChart();renderHistory();}
+
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const entry={};
+  let any=false;
+  PARAMS.forEach(p=>{
+    const v=num(document.getElementById('in-'+p.id).value);
+    if(v!=null&&v>0){entry[p.id]=v;any=true;}
+  });
+  if(!any) return;
+  const d=new Date().toISOString().slice(0,10);
+  cache[d]={...(cache[d]||{}),...entry};
+  sSet('b_'+d,JSON.stringify(cache[d]),()=>{
+    if(!dates.includes(d)){dates.push(d);dates.sort();}
+    sSet(INDEX,JSON.stringify(dates.slice(-MAXN)),()=>{
+      PARAMS.forEach(p=>document.getElementById('in-'+p.id).value='');
+      renderAll();
+      tg?.HapticFeedback?.notificationOccurred('success');
+      const btn=document.getElementById('saveBtn');
+      btn.textContent='Сохранено ✓';btn.classList.add('done');
+      setTimeout(()=>{btn.textContent='Сохранить замер';btn.classList.remove('done')},2000);
+    });
+  });
+});
+
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+
+loadAll(renderAll);
+</script>
+</body>
+</html>
